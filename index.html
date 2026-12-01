@@ -180,11 +180,17 @@ footer{text-align:center;padding:10px 20px 40px;font-size:.85rem;color:var(--mut
 .mx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:1.5rem;line-height:1;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .end a:not(.up){color:var(--navy);font-weight:600}.end .pn{font-family:var(--serif);color:var(--navy);font-weight:800;font-size:1.15rem;margin-top:22px}
 @media(max-width:1024px){.mg{grid-template-columns:repeat(4,1fr)}}@media(max-width:700px){.mg{grid-template-columns:repeat(3,1fr);gap:18px 12px}}@media(max-width:420px){.mg{grid-template-columns:repeat(2,1fr)}}
+.blobs{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}.blob{position:absolute}html{overflow-x:hidden}
+@media(max-width:780px){.compass{position:relative;left:auto;top:auto}}
+.compass::after{will-change:transform}.compass:not(.run)::after{animation-play-state:paused}.mc{animation:sheet .4s cubic-bezier(.2,.8,.2,1)}@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+html{-webkit-text-size-adjust:100%}section{scroll-margin-top:76px}a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:780px){.rv{transform:translateY(16px);transition-duration:.6s}.glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.blob{filter:blur(48px);animation-duration:40s}.compass{width:96px;height:96px}.compass::after{animation-duration:24s}.track{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.sb button:active,.mcard:active img,.tile:active,.cl:active{transform:scale(.97)}.mo{align-items:flex-end;padding:0}.mc{width:100%;max-height:92%;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.mc>img{border-radius:28px 28px 0 0}footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.mc,.compass::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="prog" id="prog"></div>
-<div class="blob b1"></div><div class="blob b2"></div>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div></div>
 <nav class="glass" id="nav" aria-label="Sections">
 <a href="#hero">Home</a><a href="#watch">Guide</a><a href="#what">Mentorship</a><a href="#why">Why it matters</a><a href="#approach">Approach</a><a href="#take">Take-aways</a><a href="#journey">The journey</a><a href="#modes">Sessions</a><a href="#areas">Areas</a><a href="#mentor">Your mentor</a><a href="#mentors">Mentors</a><a href="#cert">Certificate</a><a href="#contact">Contact</a>
 </nav>
@@ -310,9 +316,10 @@ const secs=$$('section'),links=$$('nav a');
 function onScroll(){const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
 $('#prog').style.width=(y/h*100)+'%';
 let cur=secs[0].id;secs.forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
-links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));const na=$('nav a.on'),nv=$('#nav');if(na&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:na.offsetLeft-nv.clientWidth/2+na.offsetWidth/2});
+links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));const na=$('nav a.on'),nv=$('#nav');if(cur!==window._lc){window._lc=cur;if(na&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:na.offsetLeft-nv.clientWidth/2+na.offsetWidth/2,behavior:'smooth'})}
 $('#r1').style.transform='translateY('+y*.08+'px)';$('#r2').style.transform='translateY('+y*.04+'px)'}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{onScroll();tk=false})}},{passive:true});onScroll();
+const cp=$('.compass');if(cp)new IntersectionObserver(es=>es.forEach(e=>cp.classList.toggle('run',e.isIntersecting)),{threshold:.1}).observe(cp);
 /* tabs helper */
 function tabs(box,data,render){const bs=$$('button',box);const set=i=>{bs.forEach((b,j)=>b.setAttribute('aria-selected',j===i));render(data[i],i)};bs.forEach((b,i)=>b.onclick=()=>set(i));set(0)}
 /* mentor / conversation / mentee */
